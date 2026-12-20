@@ -1,24 +1,58 @@
-# Compiled class file
+# Build output
+target/
+build/
+out/
 *.class
-
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
 *.jar
 *.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
+!.mvn/wrapper/maven-wrapper.jar
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# Secrets and local config (never commit)
+.env
+*.env
+!.env.example
+application-cloud.yml
+application-cloud.properties
+application-local-secrets.yml
+*.pem
+*.key
+*.jks
+*.p12
+
+# Python (agent layer)
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs and runtime data
+logs/
+*.log
+*.pid
+*.tmp
+
+# Docker volumes and local data
+data/
+pgdata/
+kafka-data/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test and coverage output
+coverage/
+*.exec
