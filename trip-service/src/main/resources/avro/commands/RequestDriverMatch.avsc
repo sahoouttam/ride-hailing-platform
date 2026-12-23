@@ -1,0 +1,35 @@
+{
+  "type": "record",
+  "name": "RequestDriverMatch",
+  "namespace": "com.ride.hailing.platform.trip.commands",
+  "fields": [
+    { "name": "commandId", "type": "string" },
+    { "name": "occurredAt", "type": "long" },
+    { "name": "tripId", "type": "string" },
+    {
+      "name": "waypoints",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "Waypoint",
+          "namespace": "com.ride.hailing.platform.trip.commands",
+          "fields": [
+            { "name": "lat", "type": "double" },
+            { "name": "lng", "type": "double" },
+            { "name": "sequence", "type": "int" },
+            {
+              "name": "type",
+              "type": {
+                "type": "enum",
+                "name": "WaypointType",
+                "symbols": ["PICKUP", "DROPOFF", "VIA"],
+                "default": "VIA"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

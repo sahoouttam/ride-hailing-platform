@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "VoidAuthorization",
+  "namespace": "com.ride.hailing.platform.trip.commands",
+  "fields": [
+    { "name": "commandId", "type": "string" },
+    { "name": "occurredAt", "type": "long" },
+    { "name": "tripId", "type": "string" },
+    { "name": "authorizationId", "type": "string" },
+    { "name": "reason", "type": "string" }
+  ]
+}

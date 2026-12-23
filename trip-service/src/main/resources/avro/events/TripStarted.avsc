@@ -1,0 +1,10 @@
+{
+  "type": "record",
+  "name": "TripStarted",
+  "namespace": "com.ride.hailing.platform.trip.events",
+  "fields": [
+    { "name": "eventId", "type": "string" },
+    { "name": "occurredAt", "type": "long" },
+    { "name": "tripId", "type": "string" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "AuthorizePayment",
+  "namespace": "com.ride.hailing.platform.trip.commands",
+  "fields": [
+    { "name": "commandId", "type": "string" },
+    { "name": "occurredAt", "type": "long" },
+    { "name": "tripId", "type": "string" },
+    { "name": "paymentMethodId", "type": "string" },
+    { "name": "amountMinor", "type": "long" },
+    { "name": "currency", "type": "string" }
+  ]
+}

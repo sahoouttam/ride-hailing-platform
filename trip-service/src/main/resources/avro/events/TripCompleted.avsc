@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "TripCompleted",
+  "namespace": "com.ride.hailing.platform.trip.events",
+  "fields": [
+    { "name": "eventId", "type": "string" },
+    { "name": "occurredAt", "type": "long" },
+    { "name": "tripId", "type": "string" },
+    { "name": "authorizationId", "type": "string" },
+    { "name": "finalFareMinor", "type": "long" },
+    { "name": "currency", "type": "string" }
+  ]
+}

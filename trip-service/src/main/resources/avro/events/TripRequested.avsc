@@ -1,0 +1,37 @@
+{
+  "type": "record",
+  "name": "TripRequested",
+  "namespace": "com.ride.hailing.platform.trip.events",
+  "fields": [
+    { "name": "eventId", "type": "string" },
+    { "name": "occurredAt", "type": "long" },
+    { "name": "tripId", "type": "string" },
+    { "name": "riderId", "type": "string" },
+    { "name": "paymentMethodId", "type": "string" },
+    {
+      "name": "waypoints",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "Waypoint",
+          "fields": [
+            { "name": "lat", "type": "double" },
+            { "name": "lng", "type": "double" },
+            { "name": "sequence", "type": "int" },
+            {
+              "name": "type",
+              "type": {
+                "type": "enum",
+                "name": "WaypointType",
+                "symbols": ["PICKUP", "DROPOFF", "VIA"],
+                "default": "VIA"
+              }
+            }
+          ]
+        }
+      }
+    },
+    { "name": "promoCode", "type": ["null", "string"], "default": null }
+  ]
+}
