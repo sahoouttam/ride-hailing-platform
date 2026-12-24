@@ -1,0 +1,28 @@
+{
+  "type": "record",
+  "name": "DriverRejected",
+  "namespace": "com.ride.hailing.platform.driver.events",
+  "doc": "Driver declined the offer, or the offer timed out. reason says which.",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string"
+    },
+    {
+      "name": "occurredAt",
+      "type": "long"
+    },
+    {
+      "name": "tripId",
+      "type": "string"
+    },
+    {
+      "name": "driverId",
+      "type": "string"
+    },
+    {
+      "name": "reason",
+      "type": "string"
+    }
+  ]
+}

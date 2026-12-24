@@ -27,6 +27,14 @@ public class AvroValueConverters {
         return new MinorAmount(minor, currency.getCurrencyCode());
     }
 
+    public static Money fromMinorAmount(long minor, String currencyCode) {
+        Objects.requireNonNull(currencyCode, "currencyCode must not be null");
+        Currency currency = Currency.getInstance(currencyCode);
+        int fractionDigits = Math.max(0, currency.getDefaultFractionDigits());
+        BigDecimal amount = BigDecimal.valueOf(minor).movePointLeft(fractionDigits);
+        return new Money(amount, currency);
+    }
+
     public static List<GenericRecord> toWaypointRecords(Schema waypointsFieldSchema, List<Waypoint> waypoints) {
         Objects.requireNonNull(waypointsFieldSchema, "waypointsFieldSchema must not be null");
         Objects.requireNonNull(waypoints, "waypoints must not be null");

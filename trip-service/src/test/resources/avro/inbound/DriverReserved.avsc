@@ -1,0 +1,23 @@
+{
+  "type": "record",
+  "name": "DriverReserved",
+  "namespace": "com.ride.hailing.platform.matching.events",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string"
+    },
+    {
+      "name": "occurredAt",
+      "type": "long"
+    },
+    {
+      "name": "tripId",
+      "type": "string"
+    },
+    {
+      "name": "driverId",
+      "type": "string"
+    }
+  ]
+}

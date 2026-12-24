@@ -1,0 +1,27 @@
+{
+  "type": "record",
+  "name": "FareEstimated",
+  "namespace": "com.ride.hailing.platform.pricing.events",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string"
+    },
+    {
+      "name": "occurredAt",
+      "type": "long"
+    },
+    {
+      "name": "tripId",
+      "type": "string"
+    },
+    {
+      "name": "estimatedFareMinor",
+      "type": "long"
+    },
+    {
+      "name": "currency",
+      "type": "string"
+    }
+  ]
+}
