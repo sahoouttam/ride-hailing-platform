@@ -1,13 +1,8 @@
 package com.ride.hailing.platform.trip.adapter.outbound.messaging;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.stream.Collectors;
-
 import org.apache.avro.Schema;
 import org.apache.avro.generic.GenericData;
 import org.apache.avro.generic.GenericRecord;
@@ -24,8 +19,6 @@ import com.ride.hailing.platform.trip.domain.event.TripFareEstimated;
 import com.ride.hailing.platform.trip.domain.event.TripPaymentAuthorized;
 import com.ride.hailing.platform.trip.domain.event.TripRequested;
 import com.ride.hailing.platform.trip.domain.event.TripStarted;
-import com.ride.hailing.platform.trip.domain.model.Money;
-import com.ride.hailing.platform.trip.domain.model.Waypoint;
 import com.ride.hailing.platform.trip.infrastructure.outbox.AvroSchemaCatalog;
 
 @Component
@@ -61,10 +54,9 @@ public class TripEventAvroMapper {
 
     private GenericRecord mapTripRequested(String eventId, TripRequested tripRequested) {
         Schema schema = avroSchemaCatalog.schemaFor("TripRequested");
-        Schema wayPointSchema = schema.getField("waypoints").schema().getElementType();
-        List<GenericRecord> waypoints = tripRequested.getWaypoints().stream()
-                            .map(waypoint -> toWaypointRecord(wayPointSchema, waypoint))
-                            .collect(Collectors.toList());
+
+        List<GenericRecord> waypoints = AvroValueConverters.toWaypointRecords(
+            schema.getField("waypoints").schema(), tripRequested.getWaypoints());
         GenericRecord record = new GenericData.Record(schema);
         record.put("eventId", eventId);
         record.put("occurredAt", tripRequested.getOccurredAt().toEpochMilli());
@@ -77,7 +69,8 @@ public class TripEventAvroMapper {
 
     private GenericRecord mapTripFareEstimated(String eventId, TripFareEstimated tripFareEstimated) {
         Schema schema = avroSchemaCatalog.schemaFor("TripFareEstimated");
-        MinorAmount fare = toMinorAmount(tripFareEstimated.getFare());
+
+        AvroValueConverters.MinorAmount fare = AvroValueConverters.toMinorAmount(tripFareEstimated.getFare());
         GenericRecord record = new GenericData.Record(schema);
         record.put("eventId", eventId);
         record.put("occurredAt", tripFareEstimated.getOccurredAt().toEpochMilli());
@@ -89,6 +82,7 @@ public class TripEventAvroMapper {
 
     private GenericRecord mapTripPaymentAuthorized(String eventId, TripPaymentAuthorized tripPaymentAuthorized) {
         Schema schema = avroSchemaCatalog.schemaFor("TripPaymentAuthorized");
+
         GenericRecord record = new GenericData.Record(schema);
         record.put("eventId", eventId);
         record.put("occurredAt", tripPaymentAuthorized.getOccurredAt().toEpochMilli());
@@ -99,6 +93,7 @@ public class TripEventAvroMapper {
 
     private GenericRecord mapTripDriverReserved(String eventId, TripDriverReserved tripDriverReserved) {
         Schema schema = avroSchemaCatalog.schemaFor("TripDriverReserved");
+
         GenericRecord record = new GenericData.Record(schema);
         record.put("eventId", eventId);
         record.put("occurredAt", tripDriverReserved.getOccurredAt().toEpochMilli());
@@ -142,7 +137,7 @@ public class TripEventAvroMapper {
 
     private GenericRecord mapTripCompleted(String eventId, TripCompleted tripCompleted) {
         Schema schema = avroSchemaCatalog.schemaFor("TripCompleted");
-        MinorAmount fare = toMinorAmount(tripCompleted.getFinalFare());
+        AvroValueConverters.MinorAmount fare = AvroValueConverters.toMinorAmount(tripCompleted.getFinalFare());
 
         GenericRecord record = new GenericData.Record(schema);
         record.put("eventId", eventId);
@@ -180,30 +175,7 @@ public class TripEventAvroMapper {
         return record;
     }
 
-    private static GenericRecord toWaypointRecord(Schema waypointSchema, Waypoint waypoint) {
-        Schema typeSchema = waypointSchema.getField("type").schema();
-        String enumName = waypoint.waypointType().name();
-
-        GenericRecord record = new GenericData.Record(waypointSchema);
-        record.put("lat", waypoint.location().latitude());
-        record.put("lng", waypoint.location().longitude());
-        record.put("sequence", waypoint.sequence());
-        record.put("type", new GenericData.EnumSymbol(typeSchema, enumName));
-        return record;
-    }
-
-    private static MinorAmount toMinorAmount(Money money) {
-        Objects.requireNonNull(money, "money must not be null");
-        Currency currency = money.currency();
-        int fractionDigits = Math.max(0, currency.getDefaultFractionDigits());
-        BigDecimal scaled = money.amount().movePointRight(fractionDigits);
-        long minor = scaled.setScale(0, RoundingMode.HALF_UP).longValueExact();
-        return new MinorAmount(minor, currency.getCurrencyCode());
-    }
-
     private static String idOrNull(UUID id) {
         return id == null ? null : id.toString();
     }
-
-    private record MinorAmount(long minor, String currency) {}
 }
