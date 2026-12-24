@@ -35,7 +35,7 @@ public class OutboxPublisherService {
     @Transactional
     public int publishPending() {
         List<OutboxEvent> pendingEvents = outboxEventRepository
-                .findByPublishedAtIsNullAndFailedAtIsNullOrderByCreatedAtAsc(
+                .findByPublishedAtIsNullAndFailedAtIsNullOrderBySequenceNoAsc(
                             PageRequest.of(0, batchSize));
         if (pendingEvents.isEmpty()) return 0;
 

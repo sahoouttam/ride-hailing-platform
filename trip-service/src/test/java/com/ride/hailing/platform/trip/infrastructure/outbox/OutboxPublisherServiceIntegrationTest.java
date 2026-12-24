@@ -65,7 +65,7 @@ public class OutboxPublisherServiceIntegrationTest {
         return template;
     }
 
-    private OutboxEvent persistTripRequested(UUID id, String key, String promoCode, Instant createdAt) {
+    private OutboxEvent persistTripRequested(UUID id, String key, Instant createdAt) {
         Schema schema = schemaCatalog.schemaFor("TripRequested");
         GenericRecord record = new GenericData.Record(schema);
         record.put("eventId", id.toString());
@@ -74,7 +74,6 @@ public class OutboxPublisherServiceIntegrationTest {
         record.put("riderId", "rider-1");
         record.put("paymentMethodId", "pm-1");
         record.put("waypoints", List.of());
-        record.put("promoCode", promoCode);
 
         OutboxEvent event = new OutboxEvent(
                 id,
@@ -102,9 +101,11 @@ public class OutboxPublisherServiceIntegrationTest {
     @Test
     void publishPendingThreeRowsSucceedPublishesInCreationOrder() {
         Instant base = Instant.parse("2026-12-21T06:00:00Z");
-        OutboxEvent event1 = persistTripRequested(UUID.randomUUID(), "trip-10", null, base.plusSeconds(1));
-        OutboxEvent event2 = persistTripRequested(UUID.randomUUID(), "trip-11", null, base.plusSeconds(2));
-        OutboxEvent event3 = persistTripRequested(UUID.randomUUID(), "trip-12", null, base.plusSeconds(3));testEntityManager.clear();
+        OutboxEvent event1 = persistTripRequested(UUID.randomUUID(), "trip-10", base.plusSeconds(1));
+        OutboxEvent event2 = persistTripRequested(UUID.randomUUID(), "trip-11", base.plusSeconds(2));
+        OutboxEvent event3 = persistTripRequested(UUID.randomUUID(), "trip-12", base.plusSeconds(3));
+        testEntityManager.flush();
+        testEntityManager.clear();
 
         KafkaTemplate<String, GenericRecord> kafkaTemplate = mockKafkaTemplate();
         SendResult<String, GenericRecord> sendResult = mockSendResult();
@@ -142,9 +143,9 @@ public class OutboxPublisherServiceIntegrationTest {
     @Test
     void publishPendingSecondSendFailsStopsAndLeavesSecondAndThirdUnpublished() {
         Instant base = Instant.parse("2026-12-21T06:10:00Z");
-        OutboxEvent event1 = persistTripRequested(UUID.randomUUID(), "trip-10", null, base.plusSeconds(1));
-        OutboxEvent event2 = persistTripRequested(UUID.randomUUID(), "trip-11", null, base.plusSeconds(2));
-        OutboxEvent event3 = persistTripRequested(UUID.randomUUID(), "trip-12", null, base.plusSeconds(3));testEntityManager.clear();
+        OutboxEvent event1 = persistTripRequested(UUID.randomUUID(), "trip-10", base.plusSeconds(1));
+        OutboxEvent event2 = persistTripRequested(UUID.randomUUID(), "trip-11", base.plusSeconds(2));
+        OutboxEvent event3 = persistTripRequested(UUID.randomUUID(), "trip-12", base.plusSeconds(3));testEntityManager.clear();
 
         CompletableFuture<SendResult<String, GenericRecord>> failedFuture = new CompletableFuture<>();
         failedFuture.completeExceptionally(new RuntimeException("broker down"));
@@ -182,7 +183,7 @@ public class OutboxPublisherServiceIntegrationTest {
             "TripRequested",
             "{not-valid-avro-json",
             base.plusSeconds(1)));
-        OutboxEvent goodEvent = persistTripRequested(UUID.randomUUID(), "trip-good", "SAVE10", base.plusSeconds(2));
+        OutboxEvent goodEvent = persistTripRequested(UUID.randomUUID(), "trip-good", base.plusSeconds(2));
         testEntityManager.clear();
 
         KafkaTemplate<String, GenericRecord> kafkaTemplate = mockKafkaTemplate();

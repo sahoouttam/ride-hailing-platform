@@ -41,6 +41,9 @@ public class OutboxEvent {
     @Column(name = "failure_reason", length = 1000)
     private String failureReason;
 
+    @Column(name = "sequence_no", insertable = false, updatable = false)
+    private Long sequenceNo;
+
     private static final int MAX_FAILURE_REASON_LENGTH = 1000;
 
     protected OutboxEvent() {
@@ -106,4 +109,7 @@ public class OutboxEvent {
         return failureReason;
     }
 
+    public Long getSequenceNo() {
+        return sequenceNo;
+    }
 }

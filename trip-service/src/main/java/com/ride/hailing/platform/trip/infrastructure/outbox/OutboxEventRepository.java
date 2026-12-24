@@ -7,6 +7,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> {
-
-    List<OutboxEvent> findByPublishedAtIsNullAndFailedAtIsNullOrderByCreatedAtAsc(Pageable pageable);
+    
+    List<OutboxEvent> findByPublishedAtIsNullAndFailedAtIsNullOrderBySequenceNoAsc(Pageable pageable);
 }

@@ -6,7 +6,6 @@
     { "name": "eventId", "type": "string" },
     { "name": "occurredAt", "type": "long" },
     { "name": "tripId", "type": "string" },
-    { "name": "driverId", "type": "string" },
-    { "name": "reason", "type": ["null", "string"], "default": null }
+    { "name": "driverId", "type": "string" }
   ]
 }

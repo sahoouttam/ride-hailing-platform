@@ -31,7 +31,6 @@
           ]
         }
       }
-    },
-    { "name": "promoCode", "type": ["null", "string"], "default": null }
+    }
   ]
 }

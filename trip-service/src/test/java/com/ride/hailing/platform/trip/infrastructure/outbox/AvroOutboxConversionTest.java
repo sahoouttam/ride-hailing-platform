@@ -24,7 +24,7 @@ public class AvroOutboxConversionTest {
 
     private final AvroSchemaCatalog schemaCatalog = new AvroSchemaCatalog();
 
-    private GenericRecord buildTripRequested(UUID eventId, Instant occurredAt, String promoCode) {
+    private GenericRecord buildTripRequested(UUID eventId, Instant occurredAt) {
         Schema schema = schemaCatalog.schemaFor("TripRequested");
         Schema waypointSchema = schema.getField("waypoints").schema().getElementType();
         Schema waypointTypeSchema = waypointSchema.getField("type").schema();
@@ -51,31 +51,27 @@ public class AvroOutboxConversionTest {
         record.put("riderId", "rider-42");
         record.put("paymentMethodId", "pm-99");
         record.put("waypoints", List.of(pickup, dropoff));
-        record.put("promoCode", promoCode);
         return record;
     }
 
     @Test
-    void avroJsonRoundTripPreservesUnionFieldsAndWaypoints() {
+    void avroJsonRoundTripPreservesNullableUnionFields() {
+        Schema schema = schemaCatalog.schemaFor("TripCancelled");
         UUID eventId = UUID.randomUUID();
-        Instant occurredAt = Instant.parse("2026-12-23T06:00:00Z");
 
-        GenericRecord withPromo = buildTripRequested(eventId, occurredAt, "SAVE10");
-        String jsonWithPromo = schemaCatalog.toAvroJson(withPromo);
-        GenericRecord decodedWithPromo = schemaCatalog.fromAvroJson(
-                    "TripRequested", jsonWithPromo);
+        GenericRecord record = new GenericData.Record(schema);
+        record.put("eventId", eventId.toString());
+        record.put("occurredAt", 1766470800000L);
+        record.put("tripId", "trip-100");
+        record.put("reason", "rider_cancelled");
+        record.put("authorizationId", "auth-1");   
+        record.put("driverId", null);              
 
-        assertThat(decodedWithPromo.get("eventId").toString()).isEqualTo(eventId.toString());
-        assertThat(decodedWithPromo.get("occurredAt")).isEqualTo(occurredAt.toEpochMilli());
-        assertThat(decodedWithPromo.get("paymentMethodId").toString()).isEqualTo("pm-99");
-        assertThat(decodedWithPromo.get("promoCode").toString()).isEqualTo("SAVE10");
-        assertThat((List<?>) decodedWithPromo.get("waypoints")).hasSize(2);
+        GenericRecord decoded = schemaCatalog.fromAvroJson(
+            "TripCancelled", schemaCatalog.toAvroJson(record));
 
-        GenericRecord withoutPromo = buildTripRequested(eventId, occurredAt, null);
-        String jsonWithoutPromo = schemaCatalog.toAvroJson(withoutPromo);
-        GenericRecord decodedWithoutPromo = schemaCatalog.fromAvroJson(
-                    "TripRequested", jsonWithoutPromo);
-        assertThat(decodedWithoutPromo.get("promoCode")).isNull();
+        assertThat(decoded.get("authorizationId").toString()).isEqualTo("auth-1");
+        assertThat(decoded.get("driverId")).isNull();
     }
 
     @Test
@@ -86,8 +82,7 @@ public class AvroOutboxConversionTest {
                   "occurredAt": 1766470800000,
                   "tripId": "trip-100",
                   "riderId": "rider-42",
-                  "waypoints": [],
-                  "promoCode": null
+                  "waypoints": []
                 }
                 """;
 
@@ -108,7 +103,7 @@ public class AvroOutboxConversionTest {
             KafkaAvroDeserializer deserializer = new KafkaAvroDeserializer(registryClient, config)) {
 
             UUID eventId = UUID.randomUUID();
-            GenericRecord original = buildTripRequested(eventId, Instant.now(), "VIP20");
+            GenericRecord original = buildTripRequested(eventId, Instant.now());
             
             byte[] bytes = serializer.serialize("trip-events", original);
             Object decodedObj = deserializer.deserialize("trip-events", bytes);
@@ -116,7 +111,6 @@ public class AvroOutboxConversionTest {
 
             GenericRecord decoded = (GenericRecord) decodedObj;
             assertThat(decoded.get("eventId").toString()).isEqualTo(eventId.toString());
-            assertThat(decoded.get("promoCode").toString()).isEqualTo("VIP20");
             assertThat((List<?>) decoded.get("waypoints")).hasSize(2);
         }
     }
