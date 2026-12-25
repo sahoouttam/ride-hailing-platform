@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 880" width="1640" height="880" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+  <rect width="1640" height="880" fill="#ffffff"/>
+
+  <text x="265" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">DRIVING SIDE (in)</text>
+  <text x="1165" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">DRIVEN SIDE (out)</text>
+  <text x="700" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">trip-service</text>
+
+  <!-- Outer hexagon: application -->
+  <polygon points="450,380 575,163.5 825,163.5 950,380 825,596.5 575,596.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+  <text x="660" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#075985">APPLICATION SERVICES</text>
+  <text x="660" y="219" text-anchor="middle" font-size="12.5" fill="#075985">TripCommandService</text>
+  <text x="660" y="236" text-anchor="middle" font-size="12.5" fill="#075985">TripSagaService</text>
+  <text x="660" y="540" text-anchor="middle" font-size="12.5" fill="#075985">@Transactional boundary</text>
+  <text x="660" y="560" text-anchor="middle" font-size="12.5" fill="#075985">decides what to save and publish</text>
+
+  <!-- Inner hexagon: domain -->
+  <polygon points="580,380 640,276 760,276 820,380 760,484 640,484" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+  <text x="700" y="328" text-anchor="middle" font-size="15" font-weight="700" fill="#92400e">DOMAIN</text>
+  <text x="700" y="356" text-anchor="middle" font-size="13" fill="#92400e">Trip (aggregate)</text>
+  <text x="700" y="376" text-anchor="middle" font-size="13" fill="#92400e">Waypoint · Money</text>
+  <text x="700" y="396" text-anchor="middle" font-size="13" fill="#92400e">TripStatus</text>
+  <text x="700" y="416" text-anchor="middle" font-size="13" fill="#92400e">10 domain events</text>
+  <text x="700" y="450" text-anchor="middle" font-size="11.5" font-style="italic" fill="#92400e">pure Java</text>
+
+  <!-- Ports on the hexagon border -->
+  <g fill="#dcfce7" stroke="#16a34a" stroke-width="2.5">
+    <rect x="422" y="245" width="180" height="54" rx="27"/>
+    <rect x="422" y="461" width="180" height="54" rx="27"/>
+    <rect x="765" y="192" width="180" height="46" rx="23"/>
+    <rect x="814" y="277" width="180" height="46" rx="23"/>
+    <rect x="814" y="437" width="180" height="46" rx="23"/>
+    <rect x="765" y="522" width="180" height="46" rx="23"/>
+  </g>
+  <g font-size="12.5" fill="#14532d" text-anchor="middle" font-weight="600">
+    <text x="512" y="268">TripCommandUseCase</text>
+    <text x="512" y="287">TripQueryUseCase</text>
+    <text x="512" y="493">TripSagaUseCase</text>
+    <text x="855" y="219">TripRepositoryPort</text>
+    <text x="904" y="304">ProcessedMessagePort</text>
+    <text x="904" y="464">TripEventPublisherPort</text>
+    <text x="855" y="549">SagaCommandPort</text>
+  </g>
+  <text x="422" y="236" text-anchor="start" font-size="11.5" fill="#15803d" font-style="italic">inbound ports</text>
+  <text x="994" y="182" text-anchor="end" font-size="11.5" fill="#15803d" font-style="italic">outbound ports</text>
+
+  <!-- Adapters -->
+  <g fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.5">
+    <rect x="150" y="247" width="230" height="50" rx="8"/>
+    <rect x="150" y="463" width="230" height="50" rx="8"/>
+    <rect x="1030" y="190" width="270" height="50" rx="8"/>
+    <rect x="1030" y="275" width="270" height="50" rx="8"/>
+    <rect x="1030" y="435" width="270" height="50" rx="8"/>
+    <rect x="1030" y="520" width="270" height="50" rx="8"/>
+  </g>
+  <g font-size="13.5" fill="#4c1d95" text-anchor="middle" font-weight="600">
+    <text x="265" y="268">TripController</text>
+    <text x="265" y="484">TripSagaListener</text>
+    <text x="1165" y="211">TripPersistenceAdapter</text>
+    <text x="1165" y="296">ProcessedMessagePersistenceAdapter</text>
+    <text x="1165" y="456">OutboxTripEventPublisher</text>
+    <text x="1165" y="541">OutboxSagaCommandPublisher</text>
+  </g>
+  <g font-size="11.5" fill="#6d28d9" text-anchor="middle">
+    <text x="265" y="287">REST · ProblemDetail errors</text>
+    <text x="265" y="503">Kafka consumer · retry x3, then DLT</text>
+    <text x="1165" y="229">JPA · trips, trip_waypoints</text>
+    <text x="1165" y="314">JPA · processed_message (idempotency)</text>
+    <text x="1165" y="474">Avro event to outbox_event row</text>
+    <text x="1165" y="559">Avro command to outbox_event row</text>
+  </g>
+
+  <!-- External things -->
+  <g fill="#f1f5f9" stroke="#64748b" stroke-width="2">
+    <rect x="150" y="130" width="230" height="50" rx="25"/>
+    <rect x="150" y="575" width="230" height="78" rx="8"/>
+    <rect x="150" y="690" width="230" height="52" rx="8"/>
+    <rect x="1350" y="520" width="200" height="50" rx="8"/>
+    <rect x="1350" y="655" width="200" height="78" rx="8"/>
+    <rect x="1030" y="645" width="270" height="52" rx="8"/>
+  </g>
+  <g font-size="13" fill="#334155" text-anchor="middle">
+    <text x="265" y="160" font-weight="600">Rider app / API clients</text>
+    <text x="265" y="598" font-weight="700">Kafka (in)</text>
+    <text x="265" y="618" font-size="11.5">fare-events, payment-events,</text>
+    <text x="265" y="636" font-size="11.5">match-results, driver-events</text>
+    <text x="265" y="713" font-weight="700">Dead-letter topics</text>
+    <text x="265" y="731" font-size="11.5">one per consumed topic: topic.DLT</text>
+    <text x="1450" y="541" font-weight="700">OutboxScheduler</text>
+    <text x="1450" y="559" font-size="11.5">+ OutboxPublisherService</text>
+    <text x="1450" y="678" font-weight="700">Kafka (out)</text>
+    <text x="1450" y="698" font-size="11.5">trip-events, payment-commands,</text>
+    <text x="1450" y="716" font-size="11.5">match-commands</text>
+    <text x="1165" y="668" font-weight="700">Schema Registry</text>
+    <text x="1165" y="686" font-size="11.5">Avro schemas, TopicRecordNameStrategy</text>
+  </g>
+
+  <!-- Postgres cylinder -->
+  <g fill="#f1f5f9" stroke="#64748b" stroke-width="2">
+    <path d="M1340 350 L1340 420 A110 16 0 0 0 1560 420 L1560 350 Z"/>
+    <ellipse cx="1450" cy="350" rx="110" ry="16"/>
+  </g>
+  <g font-size="13" fill="#334155" text-anchor="middle">
+    <text x="1450" y="379" font-weight="700">Postgres</text>
+    <text x="1450" y="396" font-size="11.5">trips · trip_waypoints</text>
+    <text x="1450" y="411" font-size="11.5">outbox_event · processed_message</text>
+  </g>
+
+  <!-- Arrows -->
+  <g stroke="#334155" stroke-width="2.2" fill="none" marker-end="url(#a)">
+    <line x1="265" y1="180" x2="265" y2="245"/>
+    <line x1="380" y1="272" x2="420" y2="272"/>
+    <line x1="380" y1="488" x2="420" y2="488"/>
+    <line x1="265" y1="573" x2="265" y2="515"/>
+    <line x1="947" y1="215" x2="1028" y2="215"/>
+    <line x1="996" y1="300" x2="1028" y2="300"/>
+    <line x1="996" y1="460" x2="1028" y2="460"/>
+    <line x1="947" y1="545" x2="1028" y2="545"/>
+    <line x1="1300" y1="215" x2="1343" y2="348"/>
+    <line x1="1300" y1="300" x2="1342" y2="372"/>
+    <line x1="1300" y1="460" x2="1342" y2="404"/>
+    <line x1="1300" y1="545" x2="1398" y2="433"/>
+    <line x1="1450" y1="438" x2="1450" y2="518"/>
+    <line x1="1450" y1="570" x2="1450" y2="653"/>
+    <line x1="1350" y1="565" x2="1302" y2="646"/>
+  </g>
+  <!-- Dead-letter path -->
+  <path d="M150 500 H105 V716 H148" stroke="#b91c1c" stroke-width="2.2" stroke-dasharray="7 5" fill="none" marker-end="url(#d)"/>
+  <text x="92" y="610" text-anchor="middle" font-size="11.5" font-style="italic" fill="#b91c1c" transform="rotate(-90 92 610)">after retries / non-retryable</text>
+
+  <text x="1462" y="484" font-size="11.5" font-style="italic" fill="#334155">poll unpublished rows</text>
+  <text x="1165" y="596" text-anchor="middle" font-size="11.5" font-style="italic" fill="#334155">outbox rows are written in the same</text>
+  <text x="1165" y="611" text-anchor="middle" font-size="11.5" font-style="italic" fill="#334155">DB transaction as the trips write</text>
+  <text x="1165" y="716" text-anchor="middle" font-size="11.5" font-style="italic" fill="#334155">relay serializes with the registry</text>
+
+  <!-- Legend -->
+  <g font-size="12.5" fill="#334155">
+    <rect x="450" y="790" width="18" height="18" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="474" y="804">Domain</text>
+    <rect x="550" y="790" width="18" height="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="574" y="804">Application</text>
+    <rect x="670" y="790" width="18" height="18" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="694" y="804">Port (interface)</text>
+    <rect x="810" y="790" width="18" height="18" rx="3" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/><text x="834" y="804">Adapter</text>
+    <rect x="900" y="790" width="18" height="18" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/><text x="924" y="804">External</text>
+    <line x1="1010" y1="799" x2="1050" y2="799" stroke="#b91c1c" stroke-width="2.2" stroke-dasharray="7 5"/><text x="1058" y="804">Failure path</text>
+    <text x="450" y="838">Arrows show the direction of calls. Outbound adapters implement the outbound ports, so the core never depends on them.</text>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozMzUzZTgxYy1lOWE3LTQ5ZTItOGVhNi05MDNhNzBkYjk0ODQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaB5Iqxnc/cOQK+Z4UprIBt4AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjYmI1ZjljNy1mODRjLTQwODAtYmJjMS0wOThiZjRjNTU5OWRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNohXx5PaqyZRW1DlFLLNkJ8wAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg4hXdz3P2auHb3dFg/FUcPvXxTisBFHutVEPBM8D7lfKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHH/VstOVpCje2p1aybRtFQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINB+fBhu/joG/9uRyNUOHQbWTNi9dckq0ycvjW2vAJpNZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSXWZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjMzNTNlODFjLWU5YTctNDllMi04ZWE2LTkwM2E3MGRiOTQ4NC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmI4NDZmMjEzLTMwZGQtNDk4OC1hYTMwLTZhZmI1ZDZhOWFjM3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDiFd3Pc/Zq4dvd0WD8VRw+9fFOKwEUe61UQ8EzwPuV8qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggpYPLkMy98tyMH9ZFi1i4+cPOktXI/ccAF4vgNCyPxUiiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggFRhu78Jv51wn4CWn9ec78RtLGmBefmHg/k1fWj2bZpp0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQN9gg34TurP7R3oV06WhylGxt4/oBDKOBVqnjR95VTXMEpn0IqtWIlMPB0bWjeljCDB/Dp32VPu1Pq6fGakbUqA=</c2pa:manifest></metadata></svg>
