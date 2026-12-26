@@ -27,7 +27,9 @@ import com.ride.hailing.platform.trip.domain.exception.TripNotFoundException;
 
 import io.confluent.kafka.serializers.KafkaAvroSerializer;
 import io.confluent.kafka.serializers.subject.TopicRecordNameStrategy;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Configuration
 public class KafkaConsumerConfig {
     
@@ -60,10 +62,13 @@ public class KafkaConsumerConfig {
         templates.put(byte[].class, bytesTemplate);
         templates.put(GenericRecord.class, avroTemplate);
 
-        return new DeadLetterPublishingRecoverer(
-                templates,
-                (record, ex) -> new TopicPartition(record.topic() + DLT_SUFFIX, -1)
-        );
+        return new DeadLetterPublishingRecoverer(templates, (record, ex) -> {
+            log.warn(
+                "Routing record from topic={} partition={} offset={} to DLT due to {}",
+                record.topic(), record.partition(), record.offset(), 
+                ex.getClass().getSimpleName(), ex);
+            return new TopicPartition(record.topic() + DLT_SUFFIX, -1);
+        });
     }
 
     @Bean
