@@ -13,6 +13,7 @@ An event-driven ride-hailing backend built as a set of microservices. Each servi
 | pricing-service | Fare estimate and final fare | Planned |
 | matching-service | Nearest-driver matching (Kafka Streams) | Planned |
 | driver-service | Driver actions and location updates | Planned |
+| rider-service | Rider profiles and saved payment methods | Planned |
 | ride-view | CQRS read model from trip events | Planned |
 | agent layer | Event-driven agents (Python, LangGraph) | Planned |
 
@@ -151,3 +152,12 @@ ride-hailing-platform/
         ├── adapter/          REST, Kafka, JPA, outbox publishers
         └── infrastructure/   outbox relay, Avro catalog, config
 ```
+## Known limitations
+
+- **trip-service**
+  - A failed outbox row (`failed_at` set) is never retried. It needs an alert and a replay path.
+  - The re-match loop has no retry cap, and there is no timer for a driver who never accepts.
+  - `processed_message` rows are never cleaned up.
+  - The outbox relay assumes a single instance. Several instances would need `FOR UPDATE SKIP LOCKED`.
+- **payment-service**
+  - `PaymentGatewayPort.authorize` runs inside the database transaction, with `tripId` as the idempotency key. Moving the gateway call outside the transaction, with a pending state and reconciliation for orphaned holds, is the production hardening step. It avoids holding a transaction open during a network call and handles a rollback after the gateway approved.

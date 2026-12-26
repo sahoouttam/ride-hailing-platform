@@ -12,10 +12,9 @@ public class InvalidTripStateException extends RuntimeException {
     private final TripStatus to;
 
     public InvalidTripStateException(TripId tripId, TripStatus from, TripStatus to) {
-        Objects.requireNonNull(tripId, "tripId must not be null");
-        Objects.requireNonNull(from, "from must not be null");
-        Objects.requireNonNull(to, "to must not be null");
-        super("Trip " + tripId + " cannot move from " + from + " to " + to);
+        super("Trip " + Objects.requireNonNull(tripId, "tripId must not be null")
+            + " cannot move from " + Objects.requireNonNull(from, "from must not be null")
+            + " to " + Objects.requireNonNull(to, "to must not be null"));
         this.tripId = tripId;
         this.from = from;
         this.to = to;
