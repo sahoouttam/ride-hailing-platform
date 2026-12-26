@@ -10,6 +10,18 @@ services:
       POSTGRES_PASSWORD: trip
     volumes:
       - trip-db-data:/var/lib/postgresql/data
+  
+  payment-db:
+    image: postgres:16-alpine
+    container_name: payment-db
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: payment
+      POSTGRES_PASSWORD: payment
+    volumes:
+      - payment-db-data:/var/lib/postgresql/data
 
   kafka:
     image: confluentinc/cp-kafka:7.9.2
@@ -47,3 +59,4 @@ services:
 
 volumes:
   trip-db-data:
+  payment-db-data:
