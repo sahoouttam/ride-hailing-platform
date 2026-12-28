@@ -63,7 +63,7 @@ public class KafkaConsumerConfig {
         templates.put(GenericRecord.class, avroTemplate);
 
         return new DeadLetterPublishingRecoverer(templates, (record, ex) -> {
-            log.warn(
+            log.error(
                 "Routing record from topic={} partition={} offset={} to DLT due to {}",
                 record.topic(), record.partition(), record.offset(), 
                 ex.getClass().getSimpleName(), ex);

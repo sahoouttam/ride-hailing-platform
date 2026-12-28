@@ -9,11 +9,11 @@ An event-driven ride-hailing backend built as a set of microservices. Each servi
 | Service | Role | Status |
 |---|---|---|
 | trip-service | Trip aggregate, saga orchestrator, REST API | Done |
-| payment-service | Authorize, capture and void payments, ledger | Planned |
+| payment-service | Authorize, capture and void payments; double-entry ledger | Done (end-to-end run pending) |
 | pricing-service | Fare estimate and final fare | Planned |
 | matching-service | Nearest-driver matching (Kafka Streams) | Planned |
 | driver-service | Driver actions and location updates | Planned |
-| rider-service | Rider profiles and saved payment methods | Planned |
+| rider-service | Rider profiles and payment methods | Planned |
 | ride-view | CQRS read model from trip events | Planned |
 | agent layer | Event-driven agents (Python, LangGraph) | Planned |
 
@@ -21,7 +21,7 @@ An event-driven ride-hailing backend built as a set of microservices. Each servi
 
 - **Hexagonal architecture + DDD.** The domain and application layers depend on ports only. Adapters (REST, Kafka, JPA) sit outside.
 - **Transactional outbox.** Domain events and saga commands are written to an `outbox_event` table in the same transaction as the state change. A relay publishes them to Kafka in order.
-- **Saga orchestration.** trip-service drives the flow with commands and reacts to events, including compensation.
+- **Saga orchestration.** trip-service drives the flow with commands and reacts to events, including compensation. Other services are participants: they consume commands and publish events.
 - **Idempotent consumers.** A `processed_message` table is written in the same transaction as the handler, so redelivered messages are skipped.
 - **Dead-letter topics.** Messages that fail after retries, or that can never succeed, go to `<topic>.DLT` with the original Avro payload.
 - **Schema-first contracts.** Each producer owns its Avro schemas. Subjects use `TopicRecordNameStrategy`.
@@ -31,14 +31,16 @@ An event-driven ride-hailing backend built as a set of microservices. Each servi
 Requirements: JDK 25, Maven, Docker.
 
 ```bash
-docker compose up -d                       # Postgres, Kafka (KRaft), Schema Registry
-mvn -pl trip-service spring-boot:run       # starts on :8080
+docker compose up -d                          # Postgres (trip, payment), Kafka (KRaft), Schema Registry
+mvn -pl trip-service spring-boot:run          # starts on :8080
+mvn -pl payment-service spring-boot:run       # starts on :8082
 ```
 
-Run the tests (they use Testcontainers and embedded Kafka, so Docker must be running):
+Run the tests. Integration tests use Testcontainers and embedded Kafka, so Docker must be running. Without Docker they are skipped, not failed.
 
 ```bash
 mvn test -pl trip-service
+mvn test -pl payment-service
 ```
 
 ## trip-service
@@ -137,27 +139,99 @@ jq -c '.fields += [{"name":"vehicleType","type":"string","default":"STANDARD"}]'
 
 The first check returns `{"is_compatible":false}` and the second `{"is_compatible":true}`.
 
+## payment-service
+
+![payment-service hexagon](docs/architecture/payment-service-hexagon.png)
+
+A saga participant. It consumes commands from trip-service, talks to a payment gateway through a port, and publishes the outcome as events. It has no REST API yet.
+
+### What it does
+
+| Command (`payment-commands`) | Result | Event (`payment-events`) |
+|---|---|---|
+| `AuthorizePayment` | Gateway approves: payment `AUTHORIZED` | `PaymentAuthorized` |
+| `AuthorizePayment` | Gateway declines: payment `FAILED` | `PaymentFailed` |
+| `CapturePayment` | Amount within 120% of the authorization: `CAPTURED`, ledger posted | `PaymentCaptured` |
+| `CapturePayment` | Amount above 120%: `FAILED` | `PaymentFailed` |
+| `VoidAuthorization` | `VOIDED` (no-op if already `VOIDED` or `FAILED`) | none |
+
+### State machine
+
+`AUTHORIZED → CAPTURED | VOIDED | FAILED`. A declined authorization is created directly as `FAILED`. `CAPTURED`, `VOIDED` and `FAILED` are terminal.
+
+The payment id doubles as the `authorizationId` sent to trip-service.
+
+### Ledger
+
+Authorizing is a hold and posts nothing. Capturing posts one balanced `LedgerTransaction`: debit `PSP_CLEARING`, credit `PLATFORM_REVENUE`, both for the captured amount. Money is stored as minor units plus a currency.
+
+### Reliability
+
+- **Idempotent commands.** The command's `commandId` is claimed in `processed_message` inside the handler's transaction. A redelivered command is skipped, and a failed handler does not burn the id.
+- **One payment per trip.** `trip_id` is unique, and a second `AuthorizePayment` for the same trip is ignored.
+- **Optimistic locking.** `payments.version` guards concurrent updates.
+- **Transactional outbox.** Events go to `outbox_event` in the same transaction as the state change, and the relay publishes them in `sequence_no` order.
+- **Retries and DLT.** Three retries with exponential backoff (1s, 2s, 4s). Malformed messages, unknown payments and invalid state changes skip the retries and go straight to `payment-commands.DLT`.
+
+### Simulated gateway
+
+`SimulatedPaymentGateway` declines with `CARD_DECLINED` when the payment method id starts with `00000000`, and approves everything else. The trip id is the idempotency key.
+
+### Topics
+
+| Topic | Direction | Owner |
+|---|---|---|
+| `payment-commands` | in | trip-service |
+| `payment-events` | out | payment-service |
+| `payment-commands.DLT` | dead letters | payment-service |
+
+### Data model
+
+Flyway migrations: `payments`, `ledger_transactions`, `ledger_entries`, `outbox_event`, `processed_message`.
+
+### Run it
+
+`payment-db` is in the root `docker-compose.yml` on port 5433 (`payment_db`, user `payment`). The service listens on `:8082`.
+
+```bash
+docker compose up -d
+mvn -pl payment-service spring-boot:run
+```
+
 ## Repository layout
 
 ```
 ride-hailing-platform/
-├── docker-compose.yml        Postgres, Kafka, Schema Registry
+├── docker-compose.yml        Postgres (trip, payment), Kafka, Schema Registry
 ├── docs/architecture/        hexagon diagram for each service
 ├── scripts/saga-sim.sh       simulates the other services' events
 ├── pom.xml                   parent POM
-└── trip-service/
-    └── src/main/java/com/ride/hailing/platform/trip/
-        ├── domain/           aggregate, value objects, events
-        ├── application/      ports and services
-        ├── adapter/          REST, Kafka, JPA, outbox publishers
+├── trip-service/
+│   └── src/main/java/com/ride/hailing/platform/trip/
+│       ├── domain/           aggregate, value objects, events
+│       ├── application/      ports and services
+│       ├── adapter/          REST, Kafka, JPA, outbox publishers
+│       └── infrastructure/   outbox relay, Avro catalog, config
+└── payment-service/
+    └── src/main/java/com/ride/hailing/platform/payment/
+        ├── domain/           payment aggregate, ledger, events
+        ├── application/      ports and PaymentService
+        ├── adapter/          Kafka command listener, JPA, gateway, outbox publisher
         └── infrastructure/   outbox relay, Avro catalog, config
 ```
+
 ## Known limitations
 
-- **trip-service**
-  - A failed outbox row (`failed_at` set) is never retried. It needs an alert and a replay path.
-  - The re-match loop has no retry cap, and there is no timer for a driver who never accepts.
-  - `processed_message` rows are never cleaned up.
-  - The outbox relay assumes a single instance. Several instances would need `FOR UPDATE SKIP LOCKED`.
-- **payment-service**
-  - `PaymentGatewayPort.authorize` runs inside the database transaction, with `tripId` as the idempotency key. Moving the gateway call outside the transaction, with a pending state and reconciliation for orphaned holds, is the production hardening step. It avoids holding a transaction open during a network call and handles a rollback after the gateway approved.
+**trip-service**
+- Outbox rows that fail permanently (`failed_at` set) are never retried.
+- The re-match loop has no retry cap, and there is no timer for a driver who never answers.
+- `processed_message` rows are never cleaned up.
+- The outbox relay assumes one running instance. Several instances would need `FOR UPDATE SKIP LOCKED`.
+
+**payment-service**
+- `PaymentGatewayPort.authorize` runs inside `@Transactional`, with the trip id as the idempotency key. In production, the PSP call should move outside the DB transaction, with a pending state and reconciliation. That avoids holding DB locks during network calls and handles orphaned holds cleanly.
+- The ledger rule (debits equal credits) is enforced in the domain only, not by a DB constraint or trigger.
+- A permanent Kafka send failure blocks the outbox relay on that row.
+- The relay is single-instance and `processed_message` is never cleaned up, as in trip-service.
+- Authorizations never expire, and there are no refunds.
+- No REST API yet.
