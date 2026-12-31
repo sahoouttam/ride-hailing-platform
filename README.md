@@ -10,7 +10,7 @@ An event-driven ride-hailing backend built as a set of microservices. Each servi
 |---|---|---|
 | trip-service | Trip aggregate, saga orchestrator, REST API | Done |
 | payment-service | Authorize, capture and void payments; double-entry ledger | Done (end-to-end run pending) |
-| pricing-service | Fare estimate and final fare | Planned |
+| pricing-service | Fare estimate and final fare | Done (end-to-end run pending) |
 | matching-service | Nearest-driver matching (Kafka Streams) | Planned |
 | driver-service | Driver actions and location updates | Planned |
 | rider-service | Rider profiles and payment methods | Planned |
@@ -196,6 +196,62 @@ Flyway migrations: `payments`, `ledger_transactions`, `ledger_entries`, `outbox_
 ```bash
 docker compose up -d
 mvn -pl payment-service spring-boot:run
+```
+
+## pricing-service
+
+![pricing-service hexagon](docs/architecture/pricing-service-hexagon.png)
+
+A saga participant. It listens to events it doesn't own, calculates fares, and publishes the results to `fare-events`. It has no REST API.
+
+### What it does
+
+| Incoming event | Topic | Result | Event published (`fare-events`) |
+|---|---|---|---|
+| `TripRequested` | `trip-events` | Estimates the fare from the waypoints | `FareEstimated` |
+| `DriverEndedTrip` | `driver-events` | Calculates the final fare from the actual distance and duration | `FinalFareCalculated` |
+
+Every other event on those two topics is ignored.
+
+### Fare model
+
+`(base + perKm × km + perMinute × minutes) × surge`, rounded once at the end and never below the minimum fare. Money is stored as minor units plus a currency.
+
+- **Estimate:** the straight-line (haversine) distance across the waypoints, at an assumed average speed (`pricing.estimate.average-speed-kmh`, default 25).
+- **Final fare:** the actual distance and duration reported in `DriverEndedTrip`.
+- **Rate card:** read from `pricing.rate-card.*` properties (defaults: ₹50 base, ₹12 per km, ₹2 per minute, ₹80 minimum, surge 1.0).
+
+### State machine
+
+`ESTIMATED → FINALIZED`. There is one fare per trip. A second `TripRequested` for the same trip is ignored, and so is a second `DriverEndedTrip` once the fare is finalized.
+
+### Reliability
+
+- **Idempotent consumer.** The event id is claimed in `processed_message` inside the handler's transaction.
+- **Transactional outbox.** Fare events are written to `outbox_event` in the same transaction as the `trip_fares` write.
+- **Retries and DLT.** Three retries with exponential backoff. Malformed messages and invalid state changes skip the retries and go straight to `<topic>.DLT`.
+- **Optimistic locking** on `trip_fares.version`.
+
+### Topics
+
+| Topic | Direction | Owner |
+|---|---|---|
+| `trip-events` | in | trip-service |
+| `driver-events` | in | driver-service |
+| `fare-events` | out | pricing-service |
+| `trip-events.DLT`, `driver-events.DLT` | dead letters | pricing-service |
+
+### Data model
+
+Flyway migrations: `trip_fares`, `outbox_event`, `processed_message`.
+
+### Run it
+
+`pricing-db` is in the root `docker-compose.yml` on port 5434. The service listens on `:8083`.
+
+```bash
+docker compose up -d
+mvn -pl pricing-service spring-boot:run
 ```
 
 ## Repository layout

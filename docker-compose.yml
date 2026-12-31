@@ -22,6 +22,18 @@ services:
       POSTGRES_PASSWORD: payment
     volumes:
       - payment-db-data:/var/lib/postgresql/data
+  
+  pricing-db:
+    image: postgres:16-alpine
+    container_name: pricing-db
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_DB: pricing_db
+      POSTGRES_USER: pricing
+      POSTGRES_PASSWORD: pricing
+    volumes:
+      - payment-db-data:/var/lib/postgresql/data
 
   kafka:
     image: confluentinc/cp-kafka:7.9.2
@@ -60,3 +72,4 @@ services:
 volumes:
   trip-db-data:
   payment-db-data:
+  pricing-db-data:
