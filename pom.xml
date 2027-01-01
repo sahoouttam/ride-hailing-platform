@@ -27,9 +27,9 @@
         <module>trip-service</module>
         <module>payment-service</module>
         <module>pricing-service</module>
+        <module>matching-service</module>
         <!-- <module>rider-service</module> -->
         <!-- <module>driver-service</module> -->
-        <!-- <module>matching-service</module> -->
         <!-- <module>ride-view-service</module> -->
     </modules>
 
