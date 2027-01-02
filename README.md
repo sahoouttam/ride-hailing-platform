@@ -254,6 +254,51 @@ docker compose up -d
 mvn -pl pricing-service spring-boot:run
 ```
 
+## matching-service
+
+Reserves a driver for a trip. Built on Kafka Streams with no database: state lives in RocksDB stores backed by changelog topics, and processing is `exactly_once_v2`, so the result record and the state changes commit in one Kafka transaction.
+
+![matching-service hexagon](docs/architecture/matching-service-hexagon.png)
+
+### What it does
+
+| Input | From | Effect |
+|---|---|---|
+| `RequestDriverMatch` (match-commands) | trip | Find the nearest free driver, or queue the request |
+| `ReleaseReservation` (match-commands) | trip | Free the driver and skip them for that trip |
+| `DriverLocationUpdated` (driver-locations) | driver | Update the driver's last known position |
+| `DriverEndedTrip` (driver-events) | driver | Free the driver and clear the trip's exclusions |
+
+Output on `match-results`, keyed by trip id: `DriverReserved` or `MatchFailed`.
+
+### Matching rules
+
+- Nearest driver within 5 km whose location is at most 30 s old, not reserved, and not excluded for that trip.
+- Ties go to the lowest driver id, so results are deterministic.
+- A request with no driver is queued and retried every 5 s. After 60 s it fails with `MatchFailed` (`NO_DRIVER_AVAILABLE`).
+- A duplicate command id is ignored. A request for a trip that is already reserved or pending is ignored.
+
+### Design
+
+- All input is re-keyed to one region key and repartitioned to one partition, so every decision is serialized and two trips can never take the same driver.
+- Six state stores, one per port: driver locations, reservations by trip, reservations by driver, exclusions, pending matches, processed message ids (purged after 24 h).
+- Malformed messages are logged and dropped. The stream keeps running.
+- A processing bug stops the stream client instead of looping on one record.
+
+### Tests
+
+56 tests with no Docker: domain, application with fakes, state adapters, Avro mapping, message handler, and a full topology test using `TopologyTestDriver`.
+
+### Limitations
+
+- One region and one partition: no horizontal scale. Sharding by city is the next step.
+- Each request scans all known drivers. Fine for this scale, not for a real fleet.
+- A trip cancelled while matching sends no release, so a driver can stay reserved for a cancelled trip. Fixing this needs a cancel-match command from trip.
+- trip does not handle `MatchFailed` yet.
+- A driver who never answers is never released, since there is no reservation expiry.
+- Malformed messages are dropped with a log line, with no dead-letter topic.
+- Not yet run against a real broker. driver-service must exist first.
+
 ## Repository layout
 
 ```

@@ -56,9 +56,9 @@ public class MatchingProcessor implements Processor<String, GenericRecord, Strin
         KeyValueStore<String, DriverLocation> locations = context.getStateStore(
                                     MatchingStores.DRIVER_LOCATIONS);
         KeyValueStore<String, Reservation> byTrip = context.getStateStore(
-                                    MatchingStores.DRIVER_LOCATIONS);
+                                    MatchingStores.RESERVATIONS_BY_TRIP);
         KeyValueStore<String, Reservation> byDriver = context.getStateStore(
-                                    MatchingStores.DRIVER_LOCATIONS);
+                                    MatchingStores.RESERVATIONS_BY_DRIVER);
         KeyValueStore<String, ExcludedDrivers> exclusions = context.getStateStore(
                                     MatchingStores.EXCLUSIONS);
         KeyValueStore<String, PendingMatch> pending = context.getStateStore(
