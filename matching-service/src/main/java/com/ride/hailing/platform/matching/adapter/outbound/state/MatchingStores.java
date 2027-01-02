@@ -54,7 +54,7 @@ public class MatchingStores {
         return store(PROCESSED_MESSAGES, Serdes.Long(), persistent);
     }
 
-    public List<StoreBuilder<?>> all(boolean persistent) {
+    public static List<StoreBuilder<?>> all(boolean persistent) {
         return List.of(driverLocations(persistent),
                     reservationsByTrip(persistent),
                     reservationsByDriver(persistent),
